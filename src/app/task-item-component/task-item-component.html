@@ -1,10 +1,13 @@
 <span>&nbsp;</span>
+
+
 <div class="task-item">
   <input type="checkbox" [checked]="task.completed" (change)="onToggle()" />
   <span>{{ task.title }}</span>
-  <!-- add space -->
   <span>&nbsp;</span>
-  <span class="priority"> | Priority:{{ task.priority }}</span>
+  <span class="priority">{{ getPriorityLabel() }}</span>
+  <span>&nbsp;</span>
+  <button (click)="onDelete()">Delete</button>
 </div>
 
 <li (click)="onToggle()">

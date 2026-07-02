@@ -1,19 +1,23 @@
-<input [(ngModel)]="newTaskTitle" placeholder="New task title" />
-
-<select [(ngModel)]="newTaskPriority">
-  <option value="Low">Low</option>
-  <option value="Medium">Medium</option>
-  <option value="High">High</option>
-</select>
-
-<button (click)="addTask()">Add Task</button>
-
-
-
-@if (tasks.length > 0) {
-  @for (task of tasks; track task.id) {
-    <app-task-item-component [task]="task" (toggleComplete)="onToggleComplete($event)"  />
+@if (isLoading()) {
+  <p>Loading tasks...</p>
+}  @else {
+  @if (errorMessage()) {
+    <p style="color: red;">{{ errorMessage() }}</p>
   }
-} @else {
-  <p>No tasks yet. Add one to get started!</p>
-}
+
+  <input [ngModel]="newTaskTitle()" (ngModelChange)="newTaskTitle.set($event)" placeholder="New task title" />
+  <select [ngModel]="newTaskPriority()" (ngModelChange)="newTaskPriority.set($event)">
+    <option [value]="0">Low</option>
+    <option [value]="1">Medium</option>
+    <option [value]="2">High</option>
+  </select>
+  <button (click)="addTask()">Add Task</button>
+
+  @if (tasks().length > 0) {
+    @for (task of tasks(); track task.id) {
+      <app-task-item-component [task]="task" (toggleComplete)="onToggleComplete($event)" (deleteTask)="onDeleteTask($event)" />
+    }
+  } @else {
+    <p>No tasks yet. Add one to get started!</p>
+  }
+}  

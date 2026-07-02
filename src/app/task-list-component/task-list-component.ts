@@ -1,45 +1,93 @@
-import { Component } from '@angular/core';
-import { Task } from '../task.model';
-import { TaskItemComponent } from '../task-item-component/task-item-component';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TaskItemComponent } from '../task-item-component/task-item-component';
+import { TaskService } from '../task'
+import { Task } from '../task.model';
 
 @Component({
   selector: 'app-task-list-component',
+  standalone: true,
   imports: [TaskItemComponent, FormsModule],
   templateUrl: './task-list-component.html',
-  styleUrl: './task-list-component.scss',
+  styleUrl: './task-list-component.scss'
 })
-export class TaskListComponent {
-  
-  newTaskTitle : string ='';
-  newTaskPriority : 'Low' | 'Medium' | 'High' = 'Medium';
+export class TaskListComponent implements OnInit {
+  // Signals so zoneless change detection re-renders when these change.
+  tasks = signal<Task[]>([]);
+  newTaskTitle = signal('');
+  newTaskPriority = signal(1);
+  isLoading = signal(false);
+  errorMessage = signal('');
 
-  tasks: Task[] = [
-    { id:1, title: "fill workbook", completed: false, priority: 'Low'},
-    { id:2, title: "complete days 2 tasks", completed: true, priority: 'High'},
-    { id:3, title: "review project proposal", completed: false, priority: 'Medium'}
-  ];
+  constructor(private taskService: TaskService) {}
+
+  ngOnInit() {
+    this.loadTasks();
+  }
+
+  loadTasks() {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.taskService.getTasks().subscribe({
+      next: (data) => {
+        this.tasks.set(data);
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        this.errorMessage.set('Failed to load tasks. Is the backend running?');
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  addTask() {
+    if (this.newTaskTitle().trim() === '') return;
+    this.errorMessage.set('');
+    this.taskService.createTask({
+      title: this.newTaskTitle(),
+      description: '',
+      priority: Number(this.newTaskPriority()),
+      dueDate: null
+    }).subscribe({
+      next: (newTask: Task) => {
+        this.tasks.update((tasks) => [...tasks, newTask]);
+        this.newTaskTitle.set('');
+        this.newTaskPriority.set(1);
+      },
+      error: (err: unknown) => {
+        this.errorMessage.set('Failed to add task.');
+      }
+    });
+  }
 
   onToggleComplete(taskId: number) {
-    console.log('Parent received id:', taskId);
-    console.log('Current tasks:', this.tasks);
-  const task = this.tasks.find(t => t.id === taskId);
-  if (task) {
-    task.completed = !task.completed;
-    // visualize change  in task completion status in the console for debugging
-    console.log(`Task with ID ${taskId} completion status toggled to ${task.completed}`);
+    this.errorMessage.set('');
+    const task = this.tasks().find((t: Task) => t.id === taskId);
+    if (task) {
+      this.taskService.toggleTask(task).subscribe({
+        next: () => {
+          this.tasks.update((tasks) =>
+            tasks.map((t) =>
+              t.id === taskId ? { ...t, completed: !t.completed } : t
+            )
+          );
+        },
+        error: (err: unknown) => {
+          this.errorMessage.set('Failed to toggle task.');
+        }
+      });
     }
   }
-  addTask() {
-    if (this.newTaskTitle.trim() === '') return; // ignore empty input
-    this.tasks.push({
-      id: this.tasks.length + 1,
-      title: this.newTaskTitle,
-      completed: false,
-      priority: this.newTaskPriority
+
+  onDeleteTask(taskId: number) {
+    this.errorMessage.set('');
+    this.taskService.deleteTask(taskId).subscribe({
+      next: () => {
+        this.tasks.update((tasks) => tasks.filter((t: Task) => t.id !== taskId));
+      },
+      error: (err: unknown) => {
+        this.errorMessage.set('Failed to delete task.');
+      }
     });
-    this.newTaskTitle = ''; // clear the input box after adding
-    this.newTaskPriority = 'Low'; // reset the priority dropdown after adding
   }
 }
-

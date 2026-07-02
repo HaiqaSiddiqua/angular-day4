@@ -7,13 +7,27 @@ import { Task } from '../task.model';
   templateUrl: './task-item-component.html',
   styleUrl: './task-item-component.scss',
 })
-export class TaskItemComponent { //this is  TypeScript class name
+export class TaskItemComponent { 
   @Input() task!: Task;
 
-  @Output() toggleComplete = new EventEmitter<number>(); // sends the task's id
+  @Output() toggleComplete = new EventEmitter<number>();
+  
+  @Output() deleteTask = new EventEmitter<number>();  
 
   onToggle() {
-    console.log('Checkbox clicked, task id:', this.task.id);
     this.toggleComplete.emit(this.task.id);
   }
+
+  onDelete() {
+    this.deleteTask.emit(this.task.id); 
+  }
+
+  getPriorityLabel(): string {
+  switch(this.task.priority) {
+    case 0: return 'Low';
+    case 1: return 'Medium';
+    case 2: return 'High';
+    default: return 'Unknown';
+  }
+}
 }
