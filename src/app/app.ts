@@ -1,11 +1,13 @@
 import { Component } from '@angular/core';
 import { TaskListComponent } from './task-list-component/task-list-component';
-import { RouterOutlet } from "../../node_modules/@angular/router/types/_router_module-chunk"; // adjust path to match your actual file name
+import { RouterLink, RouterOutlet } from "@angular/router"; // adjust path to match your actual file name
+
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [TaskListComponent, RouterOutlet],
+  // imports: [TaskListComponent, RouterOutlet, RouterLink],
+   imports: [RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

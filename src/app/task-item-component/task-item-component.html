@@ -1,13 +1,15 @@
 <span>&nbsp;</span>
-
-
 <div class="task-item">
   <input type="checkbox" [checked]="task.completed" (change)="onToggle()" />
+  <span>&nbsp;</span>
   <span>{{ task.title }}</span>
   <span>&nbsp;</span>
   <span class="priority">{{ getPriorityLabel() }}</span>
   <span>&nbsp;</span>
+  <a [routerLink]="['/tasks', task.id]">Edit</a>
+  <span>&nbsp;</span>
   <button (click)="onDelete()">Delete</button>
+  <span>&nbsp;</span>
 </div>
 
 <li (click)="onToggle()">

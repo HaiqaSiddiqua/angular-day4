@@ -3,6 +3,7 @@
   <h1>{{ getGreeting() }}, {{ name }}! 👋</h1>
   <p>Welcome to your Task Manager app.</p>
   <p>You are logged in as: <strong>{{ role }}</strong></p>
+  <a routerLink="/tasks">All Tasks</a>
 </div> 
 
-<app-task-list-component />
+<router-outlet />

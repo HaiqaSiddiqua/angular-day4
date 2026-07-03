@@ -15,7 +15,7 @@ export class TaskListComponent implements OnInit {
   // Signals so zoneless change detection re-renders when these change.
   tasks = signal<Task[]>([]);
   newTaskTitle = signal('');
-  newTaskPriority = signal(1);
+  newTaskPriority = signal(1);  // number default
   isLoading = signal(false);
   errorMessage = signal('');
 
@@ -55,6 +55,7 @@ export class TaskListComponent implements OnInit {
         this.newTaskPriority.set(1);
       },
       error: (err: unknown) => {
+        console.log('Create error:', err); 
         this.errorMessage.set('Failed to add task.');
       }
     });

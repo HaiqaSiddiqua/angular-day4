@@ -22,10 +22,10 @@ export class TaskService {
   }
 
   createTask(task: { title: string; description: string; priority: number; dueDate: null }): Observable<Task> {
-    return this.http.post<Task>(`${this.apiUrl}`, task).pipe(
-      catchError(err => throwError(() => err))
-    );
-  }
+  return this.http.post<Task>(`${this.apiUrl}`, task).pipe(  // 👈 just apiUrl, no extra path
+    catchError(err => throwError(() => err))
+  );
+}
 
   deleteTask(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe( 
@@ -39,4 +39,16 @@ export class TaskService {
       catchError(err => throwError(() => err))
     );
   }
+
+  getTaskById(id: number): Observable<Task> {
+  return this.http.get<Task>(`${this.apiUrl}/${id}/fetch`).pipe(
+    catchError(err => throwError(() => err))
+  );
+}
+
+updateTask(id: number, dto: { title: string; description: string; completed: boolean; priority: number; dueDate: string | null }): Observable<Task> {
+  return this.http.put<Task>(`${this.apiUrl}/${id}/update`, dto).pipe(
+    catchError(err => throwError(() => err))
+  );
+}
 }

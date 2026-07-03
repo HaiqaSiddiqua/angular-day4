@@ -6,11 +6,11 @@
   }
 
   <input [ngModel]="newTaskTitle()" (ngModelChange)="newTaskTitle.set($event)" placeholder="New task title" />
-  <select [ngModel]="newTaskPriority()" (ngModelChange)="newTaskPriority.set($event)">
-    <option [value]="0">Low</option>
-    <option [value]="1">Medium</option>
-    <option [value]="2">High</option>
-  </select>
+  <select [(ngModel)]="newTaskPriority" ...>
+  <option [value]="0">Low</option>
+  <option [value]="1">Medium</option>
+  <option [value]="2">High</option>
+</select>
   <button (click)="addTask()">Add Task</button>
 
   @if (tasks().length > 0) {
